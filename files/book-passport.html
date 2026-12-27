@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>책 여행자 여권</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-navy:#1F2A44;
+    --ink-navy-deep:#141B2E;
+    --parchment:#F1E9D8;
+    --parchment-line:#E4D6B8;
+    --stamp-red:#B23A2E;
+    --seal-teal:#2F6E63;
+    --brass:#B98B3E;
+    --charcoal:#2B2620;
+    --paper-shadow:0 18px 40px rgba(20,27,46,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,0.04), transparent 40%),
+      linear-gradient(180deg, var(--ink-navy-deep), #0F1524 70%);
+    font-family:'Noto Sans KR', sans-serif;
+    color:var(--charcoal);
+    display:flex;
+    justify-content:center;
+    padding:24px 14px 60px;
+  }
+  .mono{font-family:'Space Mono', monospace; letter-spacing:0.02em;}
+  button{font-family:inherit; cursor:pointer;}
+  input, select, textarea{font-family:inherit; font-size:15px;}
+
+  #app{width:100%; max-width:480px;}
+  .view{display:block;}
+  .view.hidden{display:none;}
+
+  /* ── 표지 ───────────────────────────── */
+  .cover{
+    background:linear-gradient(160deg, var(--ink-navy), var(--ink-navy-deep));
+    border-radius:10px;
+    box-shadow:var(--paper-shadow);
+    padding:3px;
+    margin-top:6vh;
+  }
+  .cover-frame{
+    border:1px solid rgba(185,139,62,0.55);
+    border-radius:8px;
+    padding:52px 30px 36px;
+    text-align:center;
+    position:relative;
+  }
+  .cover-frame::before,.cover-frame::after{
+    content:"";
+    position:absolute; width:26px; height:26px;
+    border:1px solid rgba(185,139,62,0.55);
+  }
+  .cover-frame::before{top:10px; left:10px; border-right:none; border-bottom:none;}
+  .cover-frame::after{bottom:10px; right:10px; border-left:none; border-top:none;}
+  .cover-eyebrow{
+    color:var(--brass); font-family:'Space Mono', monospace;
+    font-size:11px; letter-spacing:0.18em; text-transform:uppercase; margin:0 0 18px;
+  }
+  .cover-title{
+    color:#F6EFDD; font-family:'Noto Serif KR', serif; font-weight:900;
+    font-size:34px; line-height:1.35; margin:0 0 14px;
+  }
+  .cover-class{
+    color:rgba(246,239,221,0.75); font-size:14px; margin:0 0 26px;
+  }
+  .cover-divider{color:var(--brass); font-size:14px; margin-bottom:30px;}
+  .cover-actions{display:flex; flex-direction:column; gap:12px;}
+
+  /* ── 버튼 ───────────────────────────── */
+  .btn{
+    border-radius:6px; padding:14px 18px; font-size:15px; font-weight:700;
+    border:1.5px solid transparent; transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+  .btn-stamp{background:var(--stamp-red); color:#FBF2E4;}
+  .btn-stamp:hover{opacity:0.92;}
+  .btn-outline{background:transparent; border-color:var(--brass); color:var(--brass);}
+  .cover .btn-outline{color:#F6EFDD; border-color:rgba(246,239,221,0.5);}
+  .btn-ghost{background:transparent; color:#6b6459; font-weight:500; padding:10px;}
+  .btn-lg{padding:18px; font-size:16px;}
+  .btn[disabled]{opacity:0.5; cursor:not-allowed;}
+  .btn-block{width:100%;}
+
+  /* ── 안쪽 페이지(여권 속지) ─────────────── */
+  .page-header{
+    display:flex; align-items:center; gap:10px; padding:14px 4px; color:#F6EFDD;
+  }
+  .back-btn{
+    background:none; border:none; color:var(--brass); font-size:20px; padding:4px 8px;
+  }
+  .page-title{font-family:'Noto Serif KR', serif; font-weight:700; font-size:18px; margin:0; color:#F6EFDD;}
+
+  .paper{
+    background:
+      radial-gradient(rgba(31,42,68,0.06) 1px, transparent 1px) 0 0/14px 14px,
+      var(--parchment);
+    border-radius:8px;
+    box-shadow:var(--paper-shadow);
+    padding:24px 20px;
+    position:relative;
+  }
+  .paper::before{
+    content:"";
+    position:absolute; inset:8px;
+    border:1px dashed var(--parchment-line);
+    border-radius:5px;
+    pointer-events:none;
+  }
+
+  .field-label{
+    font-size:12px; font-weight:700; color:var(--ink-navy);
+    letter-spacing:0.06em; text-transform:uppercase; margin:0 0 8px;
+  }
+  select, input[type=text], input[type=number], textarea{
+    width:100%; border:1px solid #C9BB98; background:#FBF6EA;
+    border-radius:5px; padding:12px; color:var(--charcoal); margin-bottom:16px;
+  }
+  select:focus, input:focus, textarea:focus{
+    outline:2px solid var(--seal-teal); outline-offset:1px; border-color:var(--seal-teal);
+  }
+  textarea{min-height:150px; resize:vertical; line-height:1.55;}
+
+  /* ── 여권 신원면(학생 홈) ───────────────── */
+  .passport-bio{
+    background:var(--parchment); border-radius:8px 8px 0 0; box-shadow:var(--paper-shadow);
+    padding:22px 20px 18px; border-bottom:2px dashed var(--parchment-line);
+  }
+  .bio-row{display:flex; justify-content:space-between; padding:5px 0; font-size:14px;}
+  .bio-label{color:#8b8069; font-weight:700; letter-spacing:0.08em; font-size:11px; align-self:center;}
+  .bio-value{font-weight:700; color:var(--ink-navy);}
+  .student-home-actions{border-radius:0 0 8px 8px; padding-top:26px; display:flex; flex-direction:column; gap:12px;}
+  .student-home-actions::before{display:none;}
+
+  /* ── 기록 유형 선택 칩 ──────────────────── */
+  .type-grid{display:flex; flex-direction:column; gap:8px; margin-bottom:18px;}
+  .type-chip{
+    display:flex; align-items:center; gap:10px; text-align:left;
+    border:1.5px solid #C9BB98; background:#FBF6EA; border-radius:6px; padding:11px 12px;
+  }
+  .type-chip .dot{width:11px; height:11px; border-radius:50%; flex-shrink:0;}
+  .type-chip .t-label{font-weight:700; font-size:14px; color:var(--charcoal);}
+  .type-chip .t-desc{font-size:12px; color:#8b8069; margin-top:1px;}
+  .type-chip.selected{border-color:var(--ink-navy); background:#FFF9EC; box-shadow:0 0 0 1px var(--ink-navy) inset;}
+
+  .hint-row{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px;}
+  .hint-chip{
+    background:transparent; border:1px solid var(--seal-teal); color:var(--seal-teal);
+    border-radius:20px; padding:6px 12px; font-size:12.5px; font-weight:500;
+  }
+  .char-count{font-size:11.5px; color:#8b8069; text-align:right; margin:-10px 0 16px;}
+
+  /* ── 도장 카드 ──────────────────────────── */
+  .empty-state{color:#8b8069; text-align:center; padding:30px 10px; font-size:14px;}
+  .stamp-card{
+    background:var(--parchment); border-radius:6px; border:1px solid var(--parchment-line);
+    box-shadow:0 8px 18px rgba(20,27,46,0.18); padding:16px 16px 14px;
+    margin-bottom:16px; position:relative; overflow:hidden;
+  }
+  .stamp-card::before{content:""; position:absolute; inset:6px; border:1px dashed var(--parchment-line); border-radius:4px; pointer-events:none;}
+  .stamp-top{display:flex; gap:12px; align-items:flex-start; margin-bottom:8px;}
+  .stamp-icon{width:52px; height:52px; flex-shrink:0; transform:rotate(-6deg);}
+  .stamp-meta{flex:1; min-width:0;}
+  .stamp-title{font-family:'Noto Serif KR', serif; font-weight:700; font-size:16px; color:var(--ink-navy); margin:0 0 2px;}
+  .stamp-author{font-size:12px; color:#8b8069; margin:0;}
+  .stamp-date{font-size:11px; color:#8b8069; white-space:nowrap;}
+  .stamp-type-pill{
+    display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px;
+    margin:6px 0 10px; color:#fff;
+  }
+  .stamp-content{font-size:13.5px; line-height:1.65; color:var(--charcoal); white-space:pre-wrap;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+  .stamp-content.expanded{-webkit-line-clamp:unset;}
+  .expand-btn{background:none; border:none; color:var(--seal-teal); font-size:12px; font-weight:700; padding:8px 0 0;}
+  .stamp-owner{font-size:11.5px; color:#8b8069; margin-top:8px;}
+
+  /* ── 교사 대시보드 ──────────────────────── */
+  .stat-row{display:flex; gap:10px; margin-bottom:16px;}
+  .stat-card{
+    flex:1; background:var(--parchment); border-radius:6px; box-shadow:var(--paper-shadow);
+    padding:14px 10px; text-align:center;
+  }
+  .stat-num{font-family:'Space Mono', monospace; font-weight:700; font-size:22px; color:var(--ink-navy);}
+  .stat-label{font-size:11px; color:#8b8069; margin-top:2px;}
+  .search-box{margin-bottom:14px;}
+  .roster-row{
+    display:flex; align-items:center; gap:12px; padding:12px 6px;
+    border-bottom:1px solid var(--parchment-line); background:none; width:100%; text-align:left;
+  }
+  .roster-num{font-family:'Space Mono', monospace; font-weight:700; color:var(--brass); width:28px; flex-shrink:0;}
+  .roster-name{flex:1; font-weight:700; color:var(--charcoal);}
+  .roster-count{font-family:'Space Mono', monospace; font-size:12px; color:var(--seal-teal);}
+  .section-label{font-family:'Noto Serif KR', serif; font-weight:700; font-size:15px; margin:22px 0 10px; color:var(--ink-navy);}
+  .add-student-row{display:flex; gap:8px;}
+  .add-student-row input{margin-bottom:0;}
+  .sheet-link{display:block; text-align:center; font-size:12.5px; color:var(--seal-teal); margin-top:14px; text-decoration:underline;}
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--ink-navy); color:#F6EFDD; padding:12px 20px; border-radius:6px;
+    font-size:13.5px; box-shadow:0 10px 24px rgba(0,0,0,0.35); z-index:100; max-width:88%; text-align:center;
+  }
+  .toast.hidden{display:none;}
+
+  .setup-box{background:var(--parchment); border-radius:8px; box-shadow:var(--paper-shadow); padding:26px 22px; margin-top:10vh; line-height:1.7; font-size:14px;}
+  .setup-box h2{font-family:'Noto Serif KR', serif; margin-top:0;}
+  .setup-box code{background:#00000010; padding:2px 6px; border-radius:4px; font-family:'Space Mono', monospace; font-size:12.5px;}
+
+  @media(min-width:520px){
+    .cover-title{font-size:38px;}
+  }
+</style>
+</head>
+<body><div style="position:sticky;top:0;z-index:99;padding:9px 16px;background:#14305f;color:#fff;font:600 15px/1.5 system-ui,sans-serif;text-align:center">체험판입니다. 적은 내용은 이 기기에만 남습니다. 선생님 비밀번호는 0000입니다.</div><script>{const K="demo-passport",mem={v:null},load=()=>{try{return JSON.parse(localStorage.getItem(K))||mem.v||seed()}catch{return mem.v||seed()}},keep=d=>{mem.v=d;try{localStorage.setItem(K,JSON.stringify(d))}catch{}},ok=o=>Promise.resolve({ok:true,json:async()=>o});const seed=()=>({roster:[1,2,3,4,5].map(n=>({number:String(n),name:"학생 "+n})),records:[]});window.fetch=(u,o)=>{const d=load();if(!o){const q=new URL(u).searchParams,n=q.get("number");return ok(q.get("action")==="roster"?{roster:d.roster}:{records:d.records.filter(r=>!n||r.number===n)})}const p=JSON.parse(o.body);if(p.action==="addStudent")d.roster.push({number:p.number,name:p.name});else d.records.push({...p,timestamp:new Date().toISOString()});keep(d);return ok({success:true})}}</script>
+<div id="app">
+
+  <!-- 설정 필요 안내 -->
+  <section id="view-setup" class="view hidden">
+    <div class="setup-box">
+      <h2>⚙️ 먼저 연결이 필요해요</h2>
+      <p>이 앱은 구글 시트를 데이터 저장소로 사용해요. 아직 <code>CONFIG.API_URL</code>이 설정되지 않았어요.</p>
+      <p>1. Google Sheets에서 새 시트를 만들고<br>
+         2. 확장 프로그램 → Apps Script에 <code>Code.gs</code> 내용을 붙여넣은 뒤<br>
+         3. 배포 → 웹 앱으로 배포하고<br>
+         4. 발급된 URL을 이 파일 상단 <code>CONFIG.API_URL</code>에 붙여넣어 주세요.</p>
+    </div>
+  </section>
+
+  <!-- 표지 -->
+  <section id="view-landing" class="view hidden">
+    <div class="cover">
+      <div class="cover-frame">
+        <p class="cover-eyebrow">Reading Passport</p>
+        <h1 class="cover-title">책 여행자<br>여권</h1>
+        <p class="cover-class" id="class-name-label"></p>
+        <div class="cover-divider">✦ ✦ ✦</div>
+        <div class="cover-actions">
+          <button id="btn-go-student" class="btn btn-stamp">학생 입장</button>
+          <button id="btn-go-teacher" class="btn btn-outline">선생님 입장</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 학생 로그인 -->
+  <section id="view-student-login" class="view hidden">
+    <div class="page-header">
+      <button class="back-btn" data-back="view-landing">←</button>
+      <p class="page-title">여권 소지자 확인</p>
+    </div>
+    <div class="paper">
+      <p class="field-label">내 번호와 이름 선택</p>
+      <select id="student-select"><option value="">불러오는 중...</option></select>
+      <button id="btn-student-enter" class="btn btn-stamp btn-block" disabled>여권 펼치기</button>
+    </div>
+  </section>
+
+  <!-- 학생 홈 -->
+  <section id="view-student-home" class="view hidden">
+    <div class="page-header">
+      <button class="back-btn" data-back="view-landing">←</button>
+      <p class="page-title">내 여권</p>
+    </div>
+    <div class="passport-bio">
+      <div class="bio-row"><span class="bio-label">NO.</span><span id="bio-number" class="bio-value mono"></span></div>
+      <div class="bio-row"><span class="bio-label">NAME</span><span id="bio-name" class="bio-value"></span></div>
+      <div class="bio-row"><span class="bio-label">STAMPS</span><span id="bio-count" class="bio-value mono"></span></div>
+    </div>
+    <div class="paper student-home-actions">
+      <button id="btn-new-record" class="btn btn-stamp btn-lg">+ 오늘의 도장 찍기</button>
+      <button id="btn-my-records" class="btn btn-outline btn-lg">지난 도장 모아보기</button>
+      <button id="btn-student-logout" class="btn btn-ghost">다른 사람으로 바꾸기</button>
+    </div>
+  </section>
+
+  <!-- 새 기록 -->
+  <section id="view-new-record" class="view hidden">
+    <div class="page-header">
+      <button class="back-btn" data-back="view-student-home">←</button>
+      <p class="page-title">오늘의 도장 찍기</p>
+    </div>
+    <div class="paper">
+      <p class="field-label">읽은 책 제목</p>
+      <input type="text" id="input-title" placeholder="예) 마음 소화제 뻥뻥수">
+      <p class="field-label">지은이 (몰라도 괜찮아요)</p>
+      <input type="text" id="input-author" placeholder="예) 김지영">
+
+      <p class="field-label">오늘은 어떤 도장을 찍을까요?</p>
+      <div class="type-grid" id="type-grid"></div>
+
+      <p class="field-label">기록하기</p>
+      <div class="hint-row" id="hint-row"></div>
+      <textarea id="input-content" placeholder="자유롭게 써 보세요." maxlength="2000"></textarea>
+      <div class="char-count"><span id="char-count-num">0</span> / 2000자</div>
+
+      <button id="btn-submit-record" class="btn btn-stamp btn-block btn-lg">도장 찍기</button>
+    </div>
+  </section>
+
+  <!-- 내 기록 모아보기 -->
+  <section id="view-my-records" class="view hidden">
+    <div class="page-header">
+      <button class="back-btn" data-back="view-student-home">←</button>
+      <p class="page-title">지난 도장 모아보기</p>
+    </div>
+    <div id="my-records-list"></div>
+  </section>
+
+  <!-- 선생님 입장 -->
+  <section id="view-teacher-gate" class="view hidden">
+    <div class="page-header">
+      <button class="back-btn" data-back="view-landing">←</button>
+      <p class="page-title">선생님 확인</p>
+    </div>
+    <div class="paper">
+      <p class="field-label">비밀번호</p>
+      <input type="text" id="input-pin" placeholder="비밀번호 입력">
+      <button id="btn-pin-confirm" class="btn btn-stamp btn-block">들어가기</button>
+    </div>
+  </section>
+
+  <!-- 선생님 대시보드 -->
+  <section id="view-teacher-dashboard" class="view hidden">
+    <div class="page-header">
+      <button class="back-btn" data-back="view-landing">←</button>
+      <p class="page-title">출입국 관리 데스크</p>
+    </div>
+    <div class="paper">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-num" id="stat-students">0</div><div class="stat-label">우리 반 학생</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">전체 도장 수</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-week">0</div><div class="stat-label">최근 7일</div></div>
+      </div>
+
+      <input type="text" class="search-box" id="search-input" placeholder="책 제목·이름·내용 검색">
+      <div id="search-results"></div>
+
+      <p class="section-label">학생별 여권</p>
+      <div id="roster-list"></div>
+
+      <p class="section-label">학생 추가</p>
+      <div class="add-student-row">
+        <input type="text" id="add-num" placeholder="번호" style="width:70px;">
+        <input type="text" id="add-name" placeholder="이름">
+        <button id="btn-add-student" class="btn btn-outline">추가</button>
+      </div>
+
+      <a id="sheet-link" class="sheet-link hidden" href="#" target="_blank" rel="noopener">구글시트 원본에서 보기 →</a>
+    </div>
+  </section>
+
+  <!-- 학생 상세(선생님용) -->
+  <section id="view-teacher-student-detail" class="view hidden">
+    <div class="page-header">
+      <button class="back-btn" data-back="view-teacher-dashboard">←</button>
+      <p class="page-title" id="detail-student-title">학생 여권</p>
+    </div>
+    <div id="detail-records-list"></div>
+  </section>
+
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   설정 — 반드시 아래 값을 채워주세요
+   ════════════════════════════════════════════════════════ */
+const CONFIG = {
+  API_URL: 'https://demo.invalid/',   // Apps Script 배포 후 발급된 URL
+  CLASS_NAME: '5학년 우리 반',                // 표지에 보일 학급 이름
+  TEACHER_PIN: '0000',                       // 선생님 입장 비밀번호 (원하는 숫자로 바꿔주세요)
+  SHEET_URL: ''                              // (선택) 구글시트 원본 링크
+};
+
+const TYPES = [
+  { id: '한 줄 도장', color: 'var(--seal-teal)', hex: '#2F6E63', desc: '한 문장으로 남기는 빠른 도장' },
+  { id: '책과의 대화', color: 'var(--stamp-red)', hex: '#B23A2E', desc: '책에게 편지 쓰듯 자유롭게' },
+  { id: '탐구 기록',   color: 'var(--brass)',     hex: '#B98B3E', desc: '인물, 명대사 등 깊이 있게' }
+];
+
+const HINTS = [
+  { label: '+ 장면', text: '가장 기억에 남는 장면은 ' },
+  { label: '+ 마음', text: '그때 내 마음은 ' },
+  { label: '+ 배운점', text: '이 책에서 배운 점은 ' },
+  { label: '+ 나라면', text: '내가 주인공이었다면 ' },
+  { label: '+ 추천', text: '이 책을 추천하고 싶은 이유는 ' }
+];
+
+/* ── 상태 ──────────────────────────────────────────── */
+const state = {
+  roster: [],
+  currentStudent: null,   // {number, name}
+  myRecords: [],
+  allRecords: [],
+  selectedType: TYPES[0].id
+};
+
+/* ── API 헬퍼 ──────────────────────────────────────── */
+async function apiGet(params) {
+  const url = new URL(CONFIG.API_URL);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const res = await fetch(url.toString());
+  return res.json();
+}
+async function apiPost(payload) {
+  const res = await fetch(CONFIG.API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+/* ── 화면 전환 ─────────────────────────────────────── */
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-back]').forEach(btn => {
+  btn.addEventListener('click', () => showView(btn.dataset.back));
+});
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+}
+
+function stampIconSVG(hex) {
+  return `<svg class="stamp-icon" viewBox="0 0 60 60" style="color:${hex}">
+    <circle cx="30" cy="30" r="27" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="30" cy="30" r="21" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 3"/>
+    <text x="30" y="35" text-anchor="middle" font-family="Noto Serif KR, serif" font-weight="700" font-size="15" fill="currentColor">읽음</text>
+  </svg>`;
+}
+
+function typeHex(typeId) {
+  const t = TYPES.find(t => t.id === typeId);
+  return t ? t.hex : '#2F6E63';
+}
+
+/* ── 도장 카드 렌더링 ──────────────────────────────── */
+function renderStampCards(container, records, opts) {
+  opts = opts || {};
+  container.innerHTML = '';
+  if (!records.length) {
+    container.innerHTML = `<div class="empty-state">${opts.emptyText || '아직 찍은 도장이 없어요.'}</div>`;
+    return;
+  }
+  records.forEach(r => {
+    const hex = typeHex(r.type);
+    const card = document.createElement('div');
+    card.className = 'stamp-card';
+    card.innerHTML = `
+      <div class="stamp-top">
+        ${stampIconSVG(hex)}
+        <div class="stamp-meta">
+          <p class="stamp-title">${escapeHtml(r.title)}</p>
+          <p class="stamp-author">${escapeHtml(r.author || '지은이 미상')}</p>
+        </div>
+        <span class="stamp-date mono">${formatDate(r.timestamp)}</span>
+      </div>
+      <span class="stamp-type-pill" style="background:${hex}">${escapeHtml(r.type)}</span>
+      <div class="stamp-content">${escapeHtml(r.content)}</div>
+      <button class="expand-btn">더 보기</button>
+      ${opts.showOwner ? `<div class="stamp-owner">${escapeHtml(r.number)}번 ${escapeHtml(r.name)}</div>` : ''}
+    `;
+    const contentEl = card.querySelector('.stamp-content');
+    const btn = card.querySelector('.expand-btn');
+    btn.addEventListener('click', () => {
+      contentEl.classList.toggle('expanded');
+      btn.textContent = contentEl.classList.contains('expanded') ? '접기' : '더 보기';
+    });
+    container.appendChild(card);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ── 표지 ──────────────────────────────────────────── */
+document.getElementById('class-name-label').textContent = CONFIG.CLASS_NAME;
+
+document.getElementById('btn-go-student').addEventListener('click', async () => {
+  showView('view-student-login');
+  await loadRosterIntoSelect();
+});
+document.getElementById('btn-go-teacher').addEventListener('click', () => {
+  showView('view-teacher-gate');
+});
+
+/* ── 학생 로그인 ───────────────────────────────────── */
+async function loadRosterIntoSelect() {
+  const select = document.getElementById('student-select');
+  select.innerHTML = '<option value="">불러오는 중...</option>';
+  try {
+    const data = await apiGet({ action: 'roster' });
+    state.roster = data.roster || [];
+    if (!state.roster.length) {
+      select.innerHTML = '<option value="">등록된 학생이 없어요. 선생님께 문의하세요.</option>';
+      return;
+    }
+    select.innerHTML = '<option value="">번호와 이름을 선택하세요</option>' +
+      state.roster.map(s => `<option value="${s.number}">${s.number}번 · ${escapeHtml(s.name)}</option>`).join('');
+    document.getElementById('btn-student-enter').disabled = false;
+  } catch (e) {
+    select.innerHTML = '<option value="">연결에 실패했어요. 다시 시도해주세요.</option>';
+  }
+}
+document.getElementById('student-select').addEventListener('change', e => {
+  document.getElementById('btn-student-enter').disabled = !e.target.value;
+});
+document.getElementById('btn-student-enter').addEventListener('click', () => {
+  const select = document.getElementById('student-select');
+  const student = state.roster.find(s => s.number === select.value);
+  if (!student) return;
+  enterStudentHome(student);
+});
+
+function enterStudentHome(student) {
+  state.currentStudent = student;
+  document.getElementById('bio-number').textContent = student.number;
+  document.getElementById('bio-name').textContent = student.name;
+  document.getElementById('bio-count').textContent = '…';
+  showView('view-student-home');
+  refreshMyStampCount();
+}
+document.getElementById('btn-student-logout').addEventListener('click', () => {
+  state.currentStudent = null;
+  showView('view-landing');
+});
+
+async function refreshMyStampCount() {
+  try {
+    const data = await apiGet({ action: 'records', number: state.currentStudent.number });
+    state.myRecords = data.records || [];
+    document.getElementById('bio-count').textContent = state.myRecords.length;
+  } catch (e) { /* 조용히 무시 - 홈 화면 진입은 막지 않음 */ }
+}
+
+/* ── 새 기록 ───────────────────────────────────────── */
+const typeGrid = document.getElementById('type-grid');
+TYPES.forEach(t => {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'type-chip' + (t.id === state.selectedType ? ' selected' : '');
+  chip.dataset.type = t.id;
+  chip.innerHTML = `<span class="dot" style="background:${t.color}"></span>
+    <span><span class="t-label">${t.id}</span><br><span class="t-desc">${t.desc}</span></span>`;
+  chip.addEventListener('click', () => {
+    state.selectedType = t.id;
+    typeGrid.querySelectorAll('.type-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+  });
+  typeGrid.appendChild(chip);
+});
+
+const hintRow = document.getElementById('hint-row');
+HINTS.forEach(h => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'hint-chip';
+  btn.textContent = h.label;
+  btn.addEventListener('click', () => {
+    const ta = document.getElementById('input-content');
+    const sep = ta.value && !ta.value.endsWith('\n') ? '\n' : '';
+    ta.value += sep + h.text;
+    ta.dispatchEvent(new Event('input'));
+    ta.focus();
+  });
+  hintRow.appendChild(btn);
+});
+
+document.getElementById('input-content').addEventListener('input', e => {
+  document.getElementById('char-count-num').textContent = e.target.value.length;
+});
+
+document.getElementById('btn-new-record').addEventListener('click', () => {
+  document.getElementById('input-title').value = '';
+  document.getElementById('input-author').value = '';
+  document.getElementById('input-content').value = '';
+  document.getElementById('char-count-num').textContent = '0';
+  state.selectedType = TYPES[0].id;
+  typeGrid.querySelectorAll('.type-chip').forEach(c => c.classList.toggle('selected', c.dataset.type === state.selectedType));
+  showView('view-new-record');
+});
+
+document.getElementById('btn-submit-record').addEventListener('click', async () => {
+  const title = document.getElementById('input-title').value.trim();
+  const author = document.getElementById('input-author').value.trim();
+  const content = document.getElementById('input-content').value.trim();
+  if (!title) return toast('책 제목을 입력해주세요.');
+  if (!content) return toast('기록 내용을 입력해주세요.');
+
+  const btn = document.getElementById('btn-submit-record');
+  btn.disabled = true; btn.textContent = '도장 찍는 중...';
+  try {
+    const res = await apiPost({
+      action: 'addRecord',
+      number: state.currentStudent.number,
+      name: state.currentStudent.name,
+      title, author, type: state.selectedType, content
+    });
+    if (res.success) {
+      toast('오늘의 도장을 찍었어요! 🎫');
+      showView('view-student-home');
+      refreshMyStampCount();
+    } else {
+      toast(res.error || '저장에 실패했어요.');
+    }
+  } catch (e) {
+    toast('연결에 실패했어요. 잠시 후 다시 시도해주세요.');
+  } finally {
+    btn.disabled = false; btn.textContent = '도장 찍기';
+  }
+});
+
+/* ── 내 기록 모아보기 ──────────────────────────────── */
+document.getElementById('btn-my-records').addEventListener('click', async () => {
+  showView('view-my-records');
+  const list = document.getElementById('my-records-list');
+  list.innerHTML = '<div class="empty-state">불러오는 중...</div>';
+  try {
+    const data = await apiGet({ action: 'records', number: state.currentStudent.number });
+    state.myRecords = data.records || [];
+    renderStampCards(list, state.myRecords, { emptyText: '아직 찍은 도장이 없어요. 첫 도장을 찍어볼까요?' });
+  } catch (e) {
+    list.innerHTML = '<div class="empty-state">불러오지 못했어요. 다시 시도해주세요.</div>';
+  }
+});
+
+/* ── 선생님 ────────────────────────────────────────── */
+document.getElementById('btn-pin-confirm').addEventListener('click', async () => {
+  const pin = document.getElementById('input-pin').value;
+  if (pin !== CONFIG.TEACHER_PIN) {
+    toast('비밀번호가 올바르지 않아요.');
+    return;
+  }
+  document.getElementById('input-pin').value = '';
+  showView('view-teacher-dashboard');
+  await loadTeacherDashboard();
+});
+
+async function loadTeacherDashboard() {
+  const rosterList = document.getElementById('roster-list');
+  rosterList.innerHTML = '<div class="empty-state">불러오는 중...</div>';
+  try {
+    const [rosterData, recordsData] = await Promise.all([
+      apiGet({ action: 'roster' }),
+      apiGet({ action: 'records' })
+    ]);
+    state.roster = rosterData.roster || [];
+    state.allRecords = recordsData.records || [];
+    renderDashboardStats();
+    renderRosterList();
+  } catch (e) {
+    rosterList.innerHTML = '<div class="empty-state">불러오지 못했어요. 다시 시도해주세요.</div>';
+  }
+
+  if (CONFIG.SHEET_URL) {
+    const link = document.getElementById('sheet-link');
+    link.href = CONFIG.SHEET_URL;
+    link.classList.remove('hidden');
+  }
+}
+
+function renderDashboardStats() {
+  document.getElementById('stat-students').textContent = state.roster.length;
+  document.getElementById('stat-total').textContent = state.allRecords.length;
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const weekCount = state.allRecords.filter(r => new Date(r.timestamp).getTime() >= weekAgo).length;
+  document.getElementById('stat-week').textContent = weekCount;
+}
+
+function renderRosterList() {
+  const container = document.getElementById('roster-list');
+  container.innerHTML = '';
+  if (!state.roster.length) {
+    container.innerHTML = '<div class="empty-state">등록된 학생이 없어요. 아래에서 추가해보세요.</div>';
+    return;
+  }
+  state.roster.forEach(s => {
+    const count = state.allRecords.filter(r => r.number === s.number).length;
+    const row = document.createElement('button');
+    row.className = 'roster-row';
+    row.innerHTML = `<span class="roster-num">${s.number}</span><span class="roster-name">${escapeHtml(s.name)}</span><span class="roster-count">${count}개 도장</span>`;
+    row.addEventListener('click', () => openStudentDetail(s));
+    container.appendChild(row);
+  });
+}
+
+function openStudentDetail(student) {
+  document.getElementById('detail-student-title').textContent = `${student.number}번 ${student.name}의 여권`;
+  const records = state.allRecords.filter(r => r.number === student.number);
+  const list = document.getElementById('detail-records-list');
+  renderStampCards(list, records, { emptyText: '아직 이 학생의 도장이 없어요.' });
+  showView('view-teacher-student-detail');
+}
+
+document.getElementById('search-input').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  const resultBox = document.getElementById('search-results');
+  if (!q) { resultBox.innerHTML = ''; return; }
+  const matched = state.allRecords.filter(r =>
+    (r.title || '').toLowerCase().includes(q) ||
+    (r.name || '').toLowerCase().includes(q) ||
+    (r.content || '').toLowerCase().includes(q)
+  );
+  renderStampCards(resultBox, matched, { showOwner: true, emptyText: '검색 결과가 없어요.' });
+});
+
+document.getElementById('btn-add-student').addEventListener('click', async () => {
+  const num = document.getElementById('add-num').value.trim();
+  const name = document.getElementById('add-name').value.trim();
+  if (!num || !name) return toast('번호와 이름을 모두 입력해주세요.');
+  try {
+    const res = await apiPost({ action: 'addStudent', number: num, name: name });
+    if (res.success) {
+      toast(`${num}번 ${name} 학생을 추가했어요.`);
+      document.getElementById('add-num').value = '';
+      document.getElementById('add-name').value = '';
+      await loadTeacherDashboard();
+    } else {
+      toast(res.error || '추가에 실패했어요.');
+    }
+  } catch (e) {
+    toast('연결에 실패했어요.');
+  }
+});
+
+/* ── 시작 ──────────────────────────────────────────── */
+(function init() {
+  if (!CONFIG.API_URL || CONFIG.API_URL.indexOf('PASTE_YOUR') !== -1) {
+    showView('view-setup');
+  } else {
+    showView('view-landing');
+  }
+})();
+</script>
+</body>
+</html>

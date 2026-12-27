@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gudtbsl123-alt.github.io/ssam-station/sitemap.xml
