@@ -148,7 +148,7 @@ async function intro(done, again) {
     if (c) {
       c.resume().catch(() => {}); await ran(250); if (me !== G.introId) return;
       if (c.state !== 'running') {
-        x.setTransform(...x._base); draw(x, 1); cv.style.opacity = 1; $('wait').hidden = true; $('depart').hidden = false; $('go').focus({ preventScroll: true });
+        x.setTransform(...x._base); draw(x, 1); cv.style.opacity = 1; $('wait').hidden = true; $('depart').hidden = false; $('depgo').focus({ preventScroll: true });
         await new Promise(ok => { box.onclick = () => { box.onclick = null; c.resume().catch(() => {}); ok(); }; }); if (me !== G.introId) return;
         await Promise.all([ran(500), Promise.race([chime.ready(), wait(900)])]); if (me !== G.introId) return; $('depart').hidden = true; $('skip').focus({ preventScroll: true });
       }
