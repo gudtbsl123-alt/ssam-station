@@ -130,7 +130,7 @@ async function intro(done, again) {
   // 같은 창에서 다시 열면 열차가 지나가는 뒷부분만 짧게 보여 준다. 소리는 처음부터 난다
   const from = !again && keep.get('intro') ? 4.6 : 0; keep.set('intro', '1');
   const I = INTRO.list[0], cv = box.querySelector('canvas'), x = cv.getContext('2d'); if (!x) { done(); return; }
-  const me = G.introId = (G.introId || 0) + 1; chime.stop(); Snd.hush?.(); box.hidden = false; box.style.background = ''; cv.style.opacity = 0; box.classList.remove('bye'); $('wait').hidden = false; root.style.overflow = 'hidden'; toTop(); chime.load();
+  const me = G.introId = (G.introId || 0) + 1; chime.stop(); Snd.hush?.(); box.hidden = false; box.style.background = ''; cv.style.opacity = 0; box.classList.remove('bye'); $('depart').hidden = true; $('wait').hidden = false; root.style.overflow = 'hidden'; toTop(); chime.load();
   const others = [...document.body.children].filter(e => e !== box && e.tagName !== 'SCRIPT'), hold = v => others.forEach(e => { e.inert = v; }); hold(true); if (!again) { G.draw(); G.drawn = true; } $('skip').focus({ preventScroll: true });
   // 그림을 받는 동안에도 건너뛸 수 있다
   const leave = () => { if (me !== G.introId) return; G.introId++; hold(false); $(again ? 'again' : 'name').focus({ preventScroll: true }); box.hidden = true; root.style.overflow = ''; toTop(); done(); }; G.skip = leave; $('skip').onclick = e => { e.stopPropagation(); leave(); };
@@ -142,6 +142,18 @@ async function intro(done, again) {
   const img = { scene: got[0] }; I.need.forEach((n, i) => { img[n] = whole(n, got[i + 1]); });
   const r = Math.min(1.5, window.devicePixelRatio || 1, 2100 / innerWidth), W = innerWidth, HH = innerHeight; cv.width = W * r; cv.height = HH * r; x._base = [r, 0, 0, r, 0, 0]; x.setTransform(...x._base);
   const draw = I.make({ W, H: HH, img }); let fr = 0, last = 0, slow = 0;
+  // 브라우저가 첫 누름 전까지 소리를 막는 컴퓨터에서는 출발 화면을 먼저 보여 주고, 누르면 소리와 화면을 함께 시작한다
+  if (!again && Snd.on) {
+    const c = Snd.init(), ran = ms => Promise.race([new Promise(ok => { const f = () => { if (c.state === 'running') ok(); }; c.addEventListener('statechange', f); f(); }), wait(ms)]);
+    if (c) {
+      c.resume().catch(() => {}); await ran(250); if (me !== G.introId) return;
+      if (c.state !== 'running') {
+        x.setTransform(...x._base); draw(x, 1); cv.style.opacity = 1; $('wait').hidden = true; $('depart').hidden = false; $('go').focus({ preventScroll: true });
+        await new Promise(ok => { box.onclick = () => { box.onclick = null; c.resume().catch(() => {}); ok(); }; }); if (me !== G.introId) return;
+        await Promise.all([ran(500), Promise.race([chime.ready(), wait(900)])]); if (me !== G.introId) return; $('depart').hidden = true; $('skip').focus({ preventScroll: true });
+      }
+    }
+  }
   let ended = false, shown = false, sounding = false, t0 = performance.now() - from * 1000; const at = () => (performance.now() - t0) / 1000;
   // 배경음은 화면이 열린 뒤에도 끝까지 이어진다
   const sound = async () => {

@@ -266,6 +266,7 @@ body.ed{padding-bottom:110px}
 #open.bye{pointer-events:none}
 
 #air{display:none}#wait{position:absolute;left:0;right:0;top:46%;text-align:center;color:#dbe5fa;font:400 22px/1.4 var(--round)}
+#depart{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:20px 20px 90px;text-align:center;color:#fff;background:radial-gradient(ellipse at 50% 46%,rgba(6,9,28,.62),rgba(6,9,28,.3) 60%,rgba(6,9,28,.12))}#depart[hidden]{display:none}#depart p{margin:0;font:400 clamp(28px,4.6vw,56px)/1.25 var(--round);text-shadow:0 3px 18px rgba(0,0,0,.55);word-break:keep-all}#go{border:0;border-radius:44px;min-height:88px;padding:0 60px;background:#ffd45e;color:#14213f;font:400 40px/1 var(--round);box-shadow:0 10px 34px rgba(0,0,0,.4);cursor:pointer;transition:transform .15s}#go:hover{transform:scale(1.05)}#go:active{transform:scale(.97)}
 [data-t=dawn] .lit{opacity:.65}
 .still .cars,.still .wisp i{animation-play-state:paused}
 @media(max-width:760px){#mapbox{padding:10px 8px 14px;border-radius:24px}#lead{grid-template-columns:minmax(0,1fr);gap:12px}#title{font-size:clamp(33px,9.6vw,40px)}#intro{font-size:16px;line-height:1.5}#fresh{margin-top:12px}#ask{margin-top:12px}#hero{min-height:max(calc(100svh - 75px),790px);padding-bottom:290px}#air{position:absolute;right:16px;bottom:12px;z-index:5;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(10,20,48,.78);color:#fff;font:400 16px/1 var(--round)}#hero:not(.set) #day,#hero:not(.set) #sky{display:none}#chips{grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}#chips a{min-height:46px;font-size:16px;padding-right:8px}#chips b{width:30px;height:30px;font-size:16px}
@@ -379,7 +380,7 @@ footer .w{grid-template-columns:1fr}#fl{grid-template-columns:1fr 1fr;gap:4px 10
 <div id="drop" hidden>여기에 놓으면 새 자료가 됩니다</div>
 <div id="toast" role="status" inert></div>
 <div id="open" role="dialog" aria-modal="true" aria-label="여는 영상" hidden>
-<canvas aria-hidden="true"></canvas>
+<canvas aria-hidden="true"></canvas><div id="depart" hidden><p>쌤스테이션행 열차가 곧 떠납니다</p><button id="go" type="button">출발</button></div>
 <p id="wait">열차가 들어오고 있습니다</p>
 <button id="skip" type="button">건너뛰기</button>
 </div>
