@@ -207,6 +207,8 @@ const stroke = (d, color, w, more) => s('path', { class: 'ln', d, fill: 'none', 
 const word = (t, x, y, size, more) => Object.assign(s('text', { x, y, 'text-anchor': 'middle', 'font-size': size, ...more }), { textContent: t });
 const lines2 = n => n.split(' ').reduce((l, w) => { const p = l[l.length - 1]; if (p && (p + w).length <= 5) l[l.length - 1] = p + ' ' + w; else l.push(w); return l; }, []);
 const dim = (x, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(x.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+// 교과 수업 노선은 역 이름 앞에 과목을 함께 적는다. 이름에 과목이 이미 있으면 되풀이하지 않는다
+const subj = it => it.cat === 'lesson' && it.subject && !(it.short || it.title).includes(it.subject) ? it.subject : '';
 const count = l => l.filter(ready).length + '/' + l.length;
 function drawMap(play) {
   const svg = $('map'), box = $('mapbox'), BW = box.clientWidth, wide = BW >= 1080, narrow = BW < 640, side = wide, cats = G.data.cats, panel = narrow || side;
@@ -220,20 +222,21 @@ function drawMap(play) {
   let laid = 0; const stop = (it, c, i, list, x, y, a, m, near, into) => {
     const ok = ready(it); let tx = x + (m || 1) * 3, ty = y - 21, rot = -(m || 1) * 42, right = (m || 1) > 0;
     if (a !== null) { const ux = Math.sin(a * Math.PI / 180), uy = -Math.cos(a * Math.PI / 180), e = Math.asin(uy) * 180 / Math.PI; right = ux > -1e-6; rot = (right ? 1 : -1) * e * .55; tx = x + ux * 23; ty = y + uy * 23; }
-    const g = s('g', { class: 'st' + (ok ? '' : ' wait'), tabindex: i ? -1 : 0, role: 'button', 'data-s': it.id, 'aria-label': it.title + (ok ? '' : ', 준비 중'),
+    const g = s('g', { class: 'st' + (ok ? '' : ' wait'), tabindex: i ? -1 : 0, role: 'button', 'data-s': it.id, 'aria-label': (subj(it) && subj(it) + ', ') + it.title + (ok ? '' : ', 준비 중'),
       onpointerenter: e => { if (e.pointerType === 'touch' || narrow) return; tip(it, g, i); if (side) { clearTimeout(ringWait); ringWait = setTimeout(() => pick(c.id, it.id, true), 160); } }, onpointerleave: () => { clearTimeout(ringWait); $('tip').classList.remove('on'); }, onfocus: () => { if (panel) pick(c.id, it.id, true); if (!narrow) tip(it, g); }, onblur: () => $('tip').classList.remove('on'),
       onclick: () => { if (narrow && named !== it.id) { pick(c.id, it.id); Snd.play('st' + i); } else openItem(it.id); },
       onkeydown: e => { const to = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(it.id); } else if (to) { e.preventDefault(); const o = [...dots.querySelectorAll('.st')].find(q => q.dataset.s === list[i + to * (m || 1)]?.id); if (o) { g.setAttribute('tabindex', -1); o.setAttribute('tabindex', 0); o.focus(); } } } },
       s('circle', { cx: x, cy: y, r: Math.max(12, Math.min(26, near / 2)), fill: 'transparent' }),
       s('circle', { class: 'o', cx: x, cy: y, r: R0, fill: ok ? '#fff' : '#eef2f8', stroke: ok ? '#2c4b7e' : '#7387a8', 'stroke-width': ok ? (narrow ? 3 : 5) : narrow ? 2 : 3 }));
-    if (!narrow) g.append(Object.assign(s('text', { class: 'nm', x: tx, y: ty + (a === null ? 0 : 6), transform: `rotate(${rot.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})`, 'text-anchor': right ? 'start' : 'end', 'font-size': fs, ...(ok ? {} : { style: 'fill:#5b6c8b' }) }), { textContent: it.short || (it.title.length > 9 ? it.title.slice(0, 8) + '…' : it.title) }));
+    const name = it.short || (it.title.length > 9 ? it.title.slice(0, 8) + '…' : it.title);
+    if (!narrow) g.append(s('text', { class: 'nm', x: tx, y: ty + (a === null ? 0 : 6), transform: `rotate(${rot.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})`, 'text-anchor': right ? 'start' : 'end', 'font-size': fs, ...(ok ? {} : { style: 'fill:#5b6c8b' }) }, ...(subj(it) ? [Object.assign(s('tspan', { style: 'fill:' + deep(c.color) }), { textContent: subj(it) + ' ' })] : []), name));
     into.append(g); laid++; if (play && !G.calm) { g.style.transformOrigin = `${x}px ${y}px`; g.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 480, delay: 700 + laid * 45, easing: 'cubic-bezier(.3,1.9,.5,1)', fill: 'backwards' }); }
   };
   const draw = (p, n) => { if (!play || G.calm || !p.getTotalLength) return; const L = p.getTotalLength(); p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 900, delay: 100 + n * 160, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards' }); };
   const hub = (x, y, r) => top.append(s('circle', { cx: x, cy: y, r, fill: '#fff', stroke: '#2c4b7e', 'stroke-width': r / 7 }), s('circle', { cx: x, cy: y, r: r * .83, fill: 'none', stroke: '#c9d6e8', 'stroke-width': r / 28 }), word('교실', x, y + r * .22, r * .6));
 
     // 한 바퀴: 모든 역이 원 하나에 놓이고 노선마다 색이 바뀐다
-    const W = narrow ? 380 : 780, R = narrow ? 160 : 268, H = narrow ? 372 : 730, x0 = W / 2, y0 = H / 2, sw = narrow ? 16 : 28; size(W, H);
+    const W = narrow ? 380 : 800, R = narrow ? 160 : 268, H = narrow ? 372 : 730, x0 = W / 2, y0 = H / 2, sw = narrow ? 16 : 28; size(W, H);
     // 자료가 많아지면 노선마다 앞쪽 역 몇 개만 세우고 나머지는 「외 n개」로 묶는다
     const total = shown().length, cap = total > 48 ? Math.max(3, Math.floor(42 / cats.length)) : 99, ls = cats.map(c => of(c.id)), ss = ls.map(l => l.length > cap ? l.slice(0, cap) : l), len = ss.map((l, i) => Math.max(1, l.length) + (ls[i].length > l.length ? 1 : 0)), all = len.reduce((n, l) => n + l + 1, 0) || 1, u = 360 / all; let a = 0;
     under.append(s('circle', { cx: x0, cy: y0, r: R, fill: '#fff' }));
@@ -262,7 +265,7 @@ function pick(id, item, look) {
   $('picks').replaceChildren(h('div', { class: 'tabs', role: 'group', 'aria-label': '노선 고르기' }, G.data.cats.map((x, i) => h('button', { type: 'button', c: x.color, 'aria-pressed': String(x === c), 'aria-label': `${i + 1} ${x.name}`, onclick: () => { Snd.play('tap'); pick(x.id); } }, i + 1))),
     ...(!face ? [] : [h('div', { class: 'face', c: c.color }, face.img && h('img', { src: G.link(face.img), alt: '' }), h('h3', {}, face.title), face.desc && h('p', {}, face.desc), h('button', { class: 'btn', type: 'button', onclick: () => openItem(face.id) }, ready(face) ? '열기' : '알아보기'))]),
     h('p', { c: c.color }, h('b', {}, c.name), h('a', { href: '#c-' + id }, '모두 보기')),
-    h('ul', { c: c.color }, l.slice(0, 14).map(it => h('li', {}, h('button', { type: 'button', class: (it.id === item ? 'on' : '') + (ready(it) ? '' : ' wait'), onclick: () => openItem(it.id) }, it.short || it.title, !ready(it) && h('small', {}, '준비 중'))))));
+    h('ul', { c: c.color }, l.slice(0, 14).map(it => h('li', {}, h('button', { type: 'button', class: (it.id === item ? 'on' : '') + (ready(it) ? '' : ' wait'), onclick: () => openItem(it.id) }, subj(it) && h('i', {}, subj(it)), it.short || it.title, !ready(it) && h('small', {}, '준비 중'))))));
   if (tab) $('picks').querySelectorAll('.tabs button')[n].focus({ preventScroll: true });
   document.querySelectorAll('#map .st').forEach(g => g.classList.toggle('sel', g.dataset.s === item));
 }

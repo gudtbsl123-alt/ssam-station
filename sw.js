@@ -1,5 +1,5 @@
 // 한 번 본 화면과 자료를 이 기기에 담아 두어 인터넷이 끊겨도 열리게 한다.
-const V = 'gyosil-21', BIG = 'gyosil-files', KEEP = 40;
+const V = 'gyosil-25', BIG = 'gyosil-files', KEEP = 40;
 const CORE = ['./', 'index.html', 'app.js', 'admin.js', 'page.js', 'fx.js', 'intro.js', 'sea.js', 'data/site.json', 'font/font.css', 'font/jua-a.woff2', 'font/a500-a.woff2', 'font/a700-a.woff2', 'img/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('gyosil-') && x !== V && x !== BIG).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
