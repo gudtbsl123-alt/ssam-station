@@ -193,7 +193,7 @@ footer button{border:0;background:none;color:#fff;min-height:44px;padding:0;marg
 /* 승차권과 창 */
 dialog{border:0;padding:0;color:var(--ink);background:none;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
 dialog::backdrop{background:rgba(30,52,92,.55)}
-#ticket{overscroll-behavior:contain;border-radius:26px;overflow:auto}
+#ticket{overscroll-behavior:contain;border-radius:26px;overflow:hidden auto}
 dialog[open]{animation:rise .5s var(--pop)}
 @keyframes rise{from{transform:translateY(60px) scale(.93);opacity:0}}
 #ticket{width:640px}
