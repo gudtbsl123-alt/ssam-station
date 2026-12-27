@@ -1,5 +1,5 @@
 // 쌤스테이션: 화면 그리기, 움직임, 소리. 자료는 data/site.json 한 파일에 들어 있다.
-const G = window.G = { data: null, admin: false, blobs: {}, calm: matchMedia('(prefers-reduced-motion:reduce)').matches };
+const G = window.G = { data: null, admin: false, blobs: {}, calm: false }; // 윈도우의 애니메이션 설정과 관계없이 늘 움직인다(2026-12-28 정함). 멈추려면 첫 화면의 일시정지 단추를 쓴다
 const $ = id => document.getElementById(id);
 const WHEN = { start: '새 학기', mid: '학기 중', end: '학기 말', break: '방학 앞두고' };
 
@@ -577,7 +577,6 @@ G.start = async () => {
   if (G.broken) $('open').hidden = true; else intro(() => { if (G.drawn) entrance(); else G.draw(true); byHash(); });
   dayCycle(); sea()?.catch(() => {}); weather(); if (window.IntersectionObserver) new IntersectionObserver(e => { mapSeen = e[0].isIntersecting; }).observe($('mapbox'));
   if (!G.calm) requestAnimationFrame(tick); if (keep.get('still') === '1' && !G.calm) $('hold').click();
-  matchMedia('(prefers-reduced-motion:reduce)').addEventListener?.('change', e => { if (e.matches && !G.still) $('hold').click(); });
 };
 
 // 인터넷 없이도 열리게 한다. 클로드 화면 안에서는 쓰지 않는다
